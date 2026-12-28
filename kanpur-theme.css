@@ -1,0 +1,83 @@
+/* CloudPass: Kanpur Bus Guide theme. Load after other stylesheets. */
+:root {
+  --ink: #16233b;
+  --route: #0b6e75;
+  --route-dark: #084f55;
+  --marigold: #ffb703;
+  --paper: #eef4f4;
+  --card: #ffffff;
+  --line: #cfdede;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", "Noto Sans Devanagari", system-ui, sans-serif;
+  line-height: 1.6;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  border-top: 8px solid var(--marigold);
+}
+
+h1 {
+  background: var(--route);
+  color: #fff;
+  padding: 28px 24px;
+  margin: 16px 0 8px;
+  border-radius: 16px 16px 4px 4px;
+  border-bottom: 6px dashed var(--marigold); /* road marking */
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  line-height: 1.2;
+}
+
+h2 { color: var(--route-dark); margin-top: 0; }
+
+a:not(.leaflet-container a) {
+  color: var(--route-dark);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+section, fieldset, .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--route);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+select, input, textarea, button {
+  font: inherit;
+  min-height: 46px;
+  padding: 8px 16px;
+  margin: 4px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+button {
+  background: var(--route);
+  border-color: var(--route);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover { background: var(--route-dark); border-color: var(--route-dark); }
+
+:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
+
+.leaflet-container {
+  border-radius: 12px;
+  border: 3px solid var(--route);
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  select, button { width: 100%; margin: 4px 0; }
+  section, fieldset, .card { padding: 14px; }
+}
