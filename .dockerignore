@@ -1,0 +1,10 @@
+node_modules
+data
+*.sqlite*
+.git
+.env
+tests
+scripts
+infra
+k8s
+README.md
