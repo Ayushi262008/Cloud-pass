@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudPass — Cloud-Based Bus Pass System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <rect x="4" y="5" width="20" height="16" rx="4" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M4 13h20" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="9.5" cy="17.5" r="1.5" fill="currentColor"/>
+            <circle cx="18.5" cy="17.5" r="1.5" fill="currentColor"/>
+            <path d="M8 21v2.5M20 21v2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">CloudPass</div>
+          <div class="brand-sub">Cloud-Based Bus Pass System</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Main navigation">
+        <button class="nav-tab active" data-view="book" role="tab" aria-selected="true">Book Pass</button>
+        <button class="nav-tab" data-view="passes" role="tab" aria-selected="false">My Passes</button>
+        <button class="nav-tab" data-view="verify" role="tab" aria-selected="false">Verify</button>
+        <button class="nav-tab" data-view="cloud" role="tab" aria-selected="false">Cloud &amp; Scale</button>
+        <a class="nav-tab" href="/kanpur.html">Kanpur</a>
+      </nav>
+
+      <div class="auth-area" id="auth-area">
+        <button class="btn btn-secondary btn-sm" id="btn-open-auth">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- BOOK PASS VIEW -->
+    <section id="view-book" class="view active" aria-labelledby="book-heading">
+      <div class="hero-strip">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">Cloud Transit &middot; Instant Digital Pass</div>
+          <h1 id="book-heading">Travel smarter with tamper-proof bus passes</h1>
+          <p>Server-verified rupee fares, cloud-recovered QR tickets, and auto-scaling reliability engineered for effortless daily commuting.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="pill pill-gold">Zero Price Tampering</span>
+          <span class="pill pill-glass">Signed Rotating QR</span>
+          <span class="pill pill-glass" id="hero-instance-badge">Node: loading…</span>
+        </div>
+      </div>
+
+      <div class="book-grid">
+        <div class="routes-column">
+          <div class="section-header">
+            <h2>Select a Bus Route</h2>
+            <input type="search" id="route-search" class="input input-search" placeholder="Search routes or stations…" aria-label="Search routes" />
+          </div>
+          <div id="routes-list" class="routes-list"></div>
+        </div>
+
+        <aside class="booking-panel card">
+          <div class="panel-header">
+            <h2>Configure &amp; Checkout</h2>
+            <span class="pill pill-teal" id="selected-route-badge">Select route</span>
+          </div>
+
+          <form id="booking-form" novalidate>
+            <div class="form-group">
+              <label for="pass-type-grid">Pass Duration</label>
+              <div id="pass-type-grid" class="pass-type-grid"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="start-date">Start Date</label>
+                <input type="date" id="start-date" class="input" required />
+              </div>
+              <div class="form-group">
+                <label for="payment-method">Payment Method</label>
+                <select id="payment-method" class="input">
+                  <option value="CARD">Debit / Credit Card</option>
+                  <option value="UPI">UPI Instant Pay</option>
+                  <option value="WALLET">Transit Cloud Wallet</option>
+                  <option value="NETBANKING">Net Banking</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="passenger-name">Passenger Name</label>
+                <input type="text" id="passenger-name" class="input" placeholder="Bound to ticket holder" required />
+              </div>
+              <div class="form-group">
+                <label for="id-last4">Govt / Student ID (last 4)</label>
+                <input type="text" id="id-last4" class="input" maxlength="8" placeholder="e.g. 4821" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="promo-code">Promo Code <span class="muted">(try CLOUD10 or COMMUTE5)</span></label>
+              <div class="inline-field">
+                <input type="text" id="promo-code" class="input" placeholder="Optional code" />
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-apply-promo">Apply</button>
+              </div>
+              <div id="promo-feedback" class="field-hint"></div>
+            </div>
+
+            <div class="quote-box" id="quote-box">
+              <div class="quote-title">
+                <span>Authoritative Server Fare</span>
+                <span class="badge-verified">Server Verified</span>
+              </div>
+              <div id="quote-lines" class="quote-lines">
+                <div class="muted">Select a route to calculate fare.</div>
+              </div>
+              <div class="quote-hash" id="quote-hash"></div>
+            </div>
+
+            <div class="tamper-demo-bar">
+              <div>
+                <strong>Security test:</strong> simulate a tampered client price (<code>&#8377;1.00</code>)
+              </div>
+              <button type="button" class="btn btn-outline-danger btn-sm" id="btn-test-tamper">
+                Send Tampered Quote
+              </button>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-book-submit">
+              Book Secure Pass
+            </button>
+            <p class="form-footnote" id="book-auth-note">
+              Sign in to link passes to your cloud account and prevent ticket loss.
+            </p>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MY PASSES VIEW -->
+    <section id="view-passes" class="view" aria-labelledby="passes-heading">
+      <div class="section-header section-header-lg">
+        <div>
+          <h1 id="passes-heading">My Cloud Passes</h1>
+          <p class="muted">Always backed up to your account — rotate your QR token anytime if your device is lost.</p>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-pills" id="pass-filters">
+            <button class="filter-pill active" data-filter="ALL">All</button>
+            <button class="filter-pill" data-filter="ACTIVE">Active</button>
+            <button class="filter-pill" data-filter="USED">Used</button>
+            <button class="filter-pill" data-filter="SUSPENDED">Frozen</button>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-refresh-passes">Refresh</button>
+        </div>
+      </div>
+
+      <div id="passes-container" class="passes-grid"></div>
+    </section>
+
+    <!-- VERIFY VIEW -->
+    <section id="view-verify" class="view" aria-labelledby="verify-heading">
+      <div class="section-header section-header-lg">
+        <div>
+          <h1 id="verify-heading">Conductor Verification Desk</h1>
+          <p class="muted">Validates HMAC-SHA256 signatures, token rotation version, expiry, ownership ID, and anti-passback cooldown.</p>
+        </div>
+      </div>
+
+      <div id="verify-role-gate" class="card role-gate hidden">
+        <h2>Conductor / Admin Access Required</h2>
+        <p class="muted">Verification endpoints enforce strict role-based access control (RBAC). Switch to the seeded Conductor demo account to scan and inspect passes.</p>
+        <button class="btn btn-primary" id="btn-switch-conductor">Sign in as Conductor Demo</button>
+      </div>
+
+      <div id="verify-workspace" class="verify-grid hidden">
+        <div class="card">
+          <h2>Scan / Verify Pass Token</h2>
+          <form id="verify-form">
+            <div class="form-group">
+              <label for="verify-token">QR Token Payload</label>
+              <input type="text" id="verify-token" class="input mono" placeholder="BP1.BP-XXXX-XXXX.1.XXXXXXXXXXXXXXXX" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="verify-route">Bus Route (optional check)</label>
+                <select id="verify-route" class="input">
+                  <option value="">Any Route</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="verify-stop">Boarding Stop</label>
+                <input type="text" id="verify-stop" class="input" value="Central Gate A" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Verify Ticket</button>
+              <button type="button" class="btn btn-outline-danger" id="btn-test-forged-qr">Test Forged QR</button>
+            </div>
+          </form>
+
+          <div id="verify-result" class="verify-result hidden" role="status" aria-live="polite"></div>
+
+          <div class="quick-picks">
+            <div class="quick-picks-title">Recent Issued Passes (click to load token)</div>
+            <div id="verify-quick-list" class="quick-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="panel-header">
+            <h2>Recent Verification Scans</h2>
+            <button class="btn btn-secondary btn-sm" id="btn-refresh-scans">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Pass</th>
+                  <th>Route</th>
+                  <th>Result</th>
+                  <th>Node</th>
+                </tr>
+              </thead>
+              <tbody id="scans-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOUD & SCALE VIEW -->
+    <section id="view-cloud" class="view" aria-labelledby="cloud-heading">
+      <div class="section-header section-header-lg">
+        <div>
+          <h1 id="cloud-heading">Cloud Telemetry &amp; Auto-Scaling</h1>
+          <p class="muted">Real-time node metrics, Prometheus readiness, and interactive traffic-spike scaling comparison.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-secondary btn-sm" href="/api/metrics" target="_blank" rel="noopener">Prometheus /api/metrics</a>
+          <button class="btn btn-secondary btn-sm" id="btn-refresh-cloud">Refresh Live</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="cloud-kpis">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Node</div>
+          <div class="kpi-value mono" id="kpi-instance">—</div>
+          <div class="kpi-sub" id="kpi-uptime">Uptime: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Requests &amp; Rate</div>
+          <div class="kpi-value" id="kpi-requests">—</div>
+          <div class="kpi-sub" id="kpi-rps">0 req/s live</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">p95 Latency</div>
+          <div class="kpi-value" id="kpi-latency">—</div>
+          <div class="kpi-sub" id="kpi-mem">Memory: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Threats Blocked</div>
+          <div class="kpi-value" id="kpi-blocked">—</div>
+          <div class="kpi-sub" id="kpi-tamper">Price tamper: 0 · Forged: 0</div>
+        </div>
+      </div>
+
+      <div class="card simulator-card">
+        <div class="panel-header">
+          <div>
+            <h2>Traditional Fixed Server vs. CloudPass Auto-Scaling</h2>
+            <p class="muted">Adjust commuter surge traffic to model dynamic pod provisioning (Kubernetes HPA / AWS ASG).</p>
+          </div>
+          <div class="sim-legend">
+            <span class="legend-item"><span class="dot dot-teal"></span>CloudPass Auto-Scaling</span>
+            <span class="legend-item"><span class="dot dot-red"></span>Traditional Fixed Server</span>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <label class="sim-slider">
+            <span>Peak Commuter Surge: <strong id="sim-traffic-val">1,200</strong> req/s</span>
+            <input type="range" id="sim-traffic" min="200" max="3000" step="100" value="1200" />
+          </label>
+          <label class="sim-slider">
+            <span>Max Auto-Scale Pods: <strong id="sim-pods-val">12</strong> pods</span>
+            <input type="range" id="sim-pods" min="4" max="24" step="1" value="12" />
+          </label>
+        </div>
+
+        <div class="chart-wrap" id="scaling-chart"></div>
+
+        <div class="sim-summary" id="sim-summary"></div>
+      </div>
+
+      <div class="card">
+        <div class="panel-header">
+          <h2>Tamper-Evident Security Audit Log</h2>
+          <span class="pill pill-slate" id="audit-scope-badge">Sign in to view logs</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Event</th>
+                <th>Severity</th>
+                <th>Actor</th>
+                <th>Target</th>
+                <th>Details</th>
+                <th>Node</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-backdrop" data-close-modal="auth-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Sign in to CloudPass</h2>
+        <button class="icon-close" data-close-modal="auth-modal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-mode="login">Sign In</button>
+        <button class="auth-tab" data-auth-mode="register">Create Account</button>
+      </div>
+
+      <form id="auth-form">
+        <div id="register-fields" class="hidden">
+          <div class="form-group">
+            <label for="auth-name">Full Name</label>
+            <input type="text" id="auth-name" class="input" placeholder="Jordan Lee" />
+          </div>
+          <div class="form-group">
+            <label for="auth-profile">Fare Profile</label>
+            <select id="auth-profile" class="input">
+              <option value="STANDARD">Standard Adult (0% discount)</option>
+              <option value="STUDENT">Student (25% verified discount)</option>
+              <option value="SENIOR">Senior 60+ (30% verified discount)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" class="input" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" class="input" placeholder="Min. 8 characters" required />
+        </div>
+
+        <div id="auth-error" class="form-error hidden"></div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="btn-auth-submit">Sign In</button>
+      </form>
+
+      <div class="demo-accounts">
+        <div class="demo-title">One-Click Demo Accounts</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-demo-user">Commuter (Student)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-demo-admin">Conductor / Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ISSUED PASS MODAL -->
+  <div id="pass-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pass-modal-title">
+    <div class="modal-backdrop" data-close-modal="pass-modal"></div>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h2 id="pass-modal-title">Digital Pass Issued &amp; Cloud Backed Up</h2>
+        <button class="icon-close" data-close-modal="pass-modal" aria-label="Close">&times;</button>
+      </div>
+      <div id="pass-modal-body"></div>
+    </div>
+  </div>
+<script src="/app.js" defer></script>
+<button id="hiBtn" style="position:fixed;right:20px;bottom:20px;z-index:9999;background:#105c50;color:#fff;border:0;border-radius:999px;padding:14px 24px;font-size:16px;cursor:pointer">हिन्दी</button>
+
+<script src="/hindi.js" defer></script>
+
+
+</body>
+</html>
