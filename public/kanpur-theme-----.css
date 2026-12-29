@@ -1,0 +1,98 @@
+/* Kanpur Bus Guide, restyled to match the CloudPass home page.
+   Add as the LAST stylesheet in kanpur.html. No JavaScript changes. */
+:root {
+  --forest: #0c3b33;
+  --teal: #0f5c50;
+  --gold: #e0b354;
+  --paper: #f5f4ef;
+  --card: #ffffff;
+  --ink: #10231f;
+  --line: #e2e0d8;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2 { font-family: Georgia, "Times New Roman", serif; }
+
+h1 {
+  color: #fff !important;
+  background: radial-gradient(circle at 85% 15%, #3f6249, transparent 45%),
+              linear-gradient(135deg, #06231e, #0f5347) !important;
+  border: 0 !important;
+  border-bottom: 5px solid var(--gold) !important;
+  border-radius: 24px !important;
+  padding: 48px 40px !important;
+  font-size: clamp(2rem, 5vw, 3rem);
+  box-shadow: 0 18px 36px rgba(12, 59, 51, .22);
+}
+
+h2 { color: var(--forest) !important; margin-top: 0; font-size: 1.5rem; }
+
+/* every box that starts with a heading */
+:is(section, div):has(> h2) {
+  background: var(--card) !important;
+  border: 1px solid var(--line) !important;
+  border-top: 3px solid var(--teal) !important;
+  border-radius: 18px !important;
+  padding: 28px !important;
+  margin-block: 24px !important;
+  box-shadow: 0 8px 24px rgba(16, 35, 31, .07);
+}
+
+button {
+  background: var(--teal) !important;
+  color: #fff !important;
+  border: 1px solid var(--teal) !important;
+  border-radius: 999px !important;
+  padding: 12px 22px !important;
+  margin: 4px;
+  font: 600 1rem "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+button:hover { background: var(--forest) !important; }
+
+select, input {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #cfccc0 !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  margin: 4px;
+  font-size: 1rem;
+}
+input[type="number"] { width: 6rem; }
+
+a { color: var(--teal); font-weight: 600; }
+
+:focus-visible { outline: 3px solid var(--gold) !important; outline-offset: 2px; }
+
+.leaflet-container {
+  height: 420px;
+  border: 1px solid var(--line) !important;
+  border-radius: 16px !important;
+}
+.leaflet-container a { font-weight: 400; }
+
+/* SOS: white on red so it can be read */
+a[href^="tel:"], a[href^="tel:"] button, a[href^="tel:"] *, #sos {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+a[href^="tel:"] {
+  display: inline-block;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  h1 { padding: 32px 22px !important; }
+  :is(section, div):has(> h2) { padding: 18px !important; }
+  select, input[type="number"] { width: 100%; box-sizing: border-box; }
+}
